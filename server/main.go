@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -77,7 +78,7 @@ func run() error {
 	if dir := env("WEB_DIR", "web"); dirExists(dir) {
 		d.Web = os.DirFS(dir)
 	}
-	srv := &http.Server{Addr: ":" + strconv.Itoa(cfg.Server.Port), Handler: api.New(d), ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Addr: net.JoinHostPort(os.Getenv("APP_BIND"), strconv.Itoa(cfg.Server.Port)), Handler: api.New(d), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		<-ctx.Done()
 		sc, c := context.WithTimeout(context.Background(), 5*time.Second)

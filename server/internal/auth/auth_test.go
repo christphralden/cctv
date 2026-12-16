@@ -13,7 +13,7 @@ func TestSessionLifecycle(t *testing.T) {
 		t.Fatal("password check")
 	}
 	rec := httptest.NewRecorder()
-	a.SetCookie(rec)
+	a.SetCookie(rec, httptest.NewRequest("GET", "/", nil))
 	req := httptest.NewRequest("GET", "/", nil)
 	req.AddCookie(rec.Result().Cookies()[0])
 	if !a.Authenticated(req) {
@@ -43,10 +43,28 @@ func TestRequireAndTamper(t *testing.T) {
 	// A cookie signed with another key must fail.
 	other := New("pw", "other")
 	rec = httptest.NewRecorder()
-	other.SetCookie(rec)
+	other.SetCookie(rec, httptest.NewRequest("GET", "/", nil))
 	req = httptest.NewRequest("GET", "/", nil)
 	req.AddCookie(rec.Result().Cookies()[0])
 	if a.Authenticated(req) {
 		t.Fatal("foreign key accepted")
+	}
+}
+
+func TestCookieSecureOnlyOverHTTPS(t *testing.T) {
+	a := New("pw", "key")
+	for _, tc := range []struct {
+		proto string
+		want  bool
+	}{{"", false}, {"http", false}, {"https", true}} {
+		req := httptest.NewRequest("POST", "/", nil)
+		if tc.proto != "" {
+			req.Header.Set("X-Forwarded-Proto", tc.proto)
+		}
+		rec := httptest.NewRecorder()
+		a.SetCookie(rec, req)
+		if got := rec.Result().Cookies()[0].Secure; got != tc.want {
+			t.Errorf("proto %q: Secure=%v want %v", tc.proto, got, tc.want)
+		}
 	}
 }

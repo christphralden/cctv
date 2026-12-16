@@ -52,14 +52,20 @@ func (a *Auth) valid(tok string) bool {
 	return err == nil && a.now().Unix() < n
 }
 
-func (a *Auth) SetCookie(w http.ResponseWriter) {
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: a.token(), Path: "/", HttpOnly: true,
-		SameSite: http.SameSiteLaxMode, MaxAge: int(a.ttl.Seconds())})
+// secure reports whether the client reached us over HTTPS, directly or through a
+// proxy such as `tailscale serve`, so the cookie is only marked Secure when it can be kept.
+func secure(r *http.Request) bool {
+	return r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"
 }
 
-func (a *Auth) ClearCookie(w http.ResponseWriter) {
+func (a *Auth) SetCookie(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: a.token(), Path: "/", HttpOnly: true,
+		Secure: secure(r), SameSite: http.SameSiteLaxMode, MaxAge: int(a.ttl.Seconds())})
+}
+
+func (a *Auth) ClearCookie(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: "", Path: "/", HttpOnly: true,
-		SameSite: http.SameSiteLaxMode, MaxAge: -1})
+		Secure: secure(r), SameSite: http.SameSiteLaxMode, MaxAge: -1})
 }
 
 func (a *Auth) Authenticated(r *http.Request) bool {

@@ -24,6 +24,12 @@ Refer to go2rtc github, but xiaomi needs initial authentication with mi account 
 
 Both containers use host networking, so ports are host-level: `APP_PORT` 8080, `GO2RTC_API_PORT` 1984, `GO2RTC_RTSP_PORT` 8554, `GO2RTC_WEBRTC_PORT` 8555. go2rtc binds to loopback; only `APP_PORT` is reachable from the LAN.
 
+## Remote access (Tailscale)
+
+On the server, run `scripts/tailscale.sh`. It installs Tailscale with Homebrew if missing, asks you to log in, and runs `tailscale serve` so the app is available at `https://<name>.<tailnet>.ts.net` for devices on your tailnet. It refuses to use Funnel (public). `scripts/tailscale.sh --off` undoes it. Install Tailscale and log in on the client device too.
+
+To make the app reachable only through Tailscale, set `APP_BIND=127.0.0.1` in `.env` and run `docker compose up -d`. Leave it empty to also allow LAN access. The script prints the one-time admin-console steps (MagicDNS, HTTPS certificates, key expiry).
+
 ## Configuration
 
 `config.yaml` lists cameras; each has an `id`, `name`, `strategy` (`rtsp`, `onvif` or `xiaomi`), driver-specific `options` and a `streams` map. Any `${VAR}` is replaced from the environment, and a missing variable stops startup. See `config.example.yaml`.

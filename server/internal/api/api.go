@@ -83,11 +83,11 @@ func New(d Deps) http.Handler {
 				writeJSON(w, 401, map[string]string{"error": "invalid credentials"})
 				return
 			}
-			d.Auth.SetCookie(w)
+			d.Auth.SetCookie(w, req)
 			writeJSON(w, 200, map[string]string{"status": "ok"})
 		})
-		r.Post("/logout", func(w http.ResponseWriter, _ *http.Request) {
-			d.Auth.ClearCookie(w)
+		r.Post("/logout", func(w http.ResponseWriter, req *http.Request) {
+			d.Auth.ClearCookie(w, req)
 			writeJSON(w, 200, map[string]string{"status": "ok"})
 		})
 		r.Group(func(r chi.Router) {
