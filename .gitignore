@@ -1,0 +1,24 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+config.yaml
+
+# go2rtc runtime state (contains Xiaomi token)
+go2rtc/data/
+
+# Build output
+server/cctv
+*.test
+*.out
+web/dist/
+node_modules/
+
+# Private working notes
+notes/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.log

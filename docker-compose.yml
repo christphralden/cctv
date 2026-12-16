@@ -1,0 +1,31 @@
+# One microservice: the Go app + go2rtc. Needs Docker Desktop "Enable host networking" and
+# "Use kernel networking for UDP" on macOS/Windows (see README). Both services use host
+# networking, so go2rtc is bound to loopback in go2rtc/go2rtc.yaml and only APP_PORT is public.
+name: cctv
+
+services:
+  go2rtc:
+    image: alexxit/go2rtc:1.10.0
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    command: ["go2rtc", "-config", "/data/go2rtc.yaml", "-config", "/config/go2rtc.yaml"]
+    volumes:
+      - ./go2rtc/go2rtc.yaml:/config/go2rtc.yaml:ro
+      - ./go2rtc/data:/data
+    labels:
+      cctv.role: stream-engine
+
+  app:
+    build: .
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    environment:
+      GO2RTC_API_PORT: ${GO2RTC_API_PORT:-1984}
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    depends_on:
+      - go2rtc
+    labels:
+      cctv.role: app

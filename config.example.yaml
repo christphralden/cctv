@@ -1,0 +1,17 @@
+# Copy to config.yaml. ${VAR} values are read from .env; a missing variable is an error.
+server: { port: "${APP_PORT}" }
+go2rtc: { url: "http://127.0.0.1:${GO2RTC_API_PORT}" }
+retry: { initial: 2s, max: 60s, factor: 2 }
+cameras:
+  # ONVIF camera. streams.main is the ONVIF profile token.
+  - id: garage
+    name: Garage
+    strategy: onvif
+    options: { host: 192.168.1.10, port: 8000, user: admin, password: "${CAM_GARAGE_PASSWORD}" }
+    streams: { main: PROFILE_000000 }
+  # Xiaomi camera (needs a one-time login in the go2rtc UI, see README).
+  - id: living
+    name: Living Room
+    strategy: xiaomi
+    options: { host: 192.168.1.11, uid: "${CAM_LIVING_UID}", region: sg, did: "${CAM_LIVING_DID}", model: mxiang.camera.c301 }
+    streams: { main: "" }

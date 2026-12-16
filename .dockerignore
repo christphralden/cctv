@@ -1,0 +1,6 @@
+.env
+gate
+go2rtc/data
+web/node_modules
+web/dist
+.git
