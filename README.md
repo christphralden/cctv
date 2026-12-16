@@ -10,9 +10,7 @@ browser --> Go app (:APP_PORT, auth, SPA, API) --> go2rtc (127.0.0.1 only) --> c
 ## Prerequisites
 
 If you are running docker on macOS, enable `host networking` and `kernel networking for UDP`. Some protocol requires it like xiaomi, using default bridge networking will result in stream timing out.
-
 If ur on linux no config changes needed
-
 If ur on windows you should consider changing ur os
 
 Refer to go2rtc github, but xiaomi needs initial authentication with mi account to fetch keys
