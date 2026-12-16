@@ -26,7 +26,7 @@ Both containers use host networking, so ports are host-level: `APP_PORT` 8080, `
 
 ## Remote access (Tailscale)
 
-On the server, run `scripts/tailscale.sh`. It installs Tailscale with Homebrew if missing, asks you to log in, and runs `tailscale serve` so the app is available at `https://<name>.<tailnet>.ts.net` for devices on your tailnet. It refuses to use Funnel (public). `scripts/tailscale.sh --off` undoes it. Install Tailscale and log in on the client device too.
+On the server, run `scripts/tailscale.sh`. It installs Tailscale with Homebrew if missing, asks you to log in, and publishes the app as the [Tailscale Service](https://tailscale.com/docs/features/tailscale-services) `svc:cctv` at `https://cctv.<tailnet>.ts.net` (change the name with `TS_SERVICE=svc:name`). Each service you add gets its own name, so they don't compete for port 443. `scripts/tailscale.sh --off` removes only this service. The script prints the one-time admin-console steps (define the service, tag the Mac, approve the host). Install Tailscale and log in on the client device too.
 
 To make the app reachable only through Tailscale, set `APP_BIND=127.0.0.1` in `.env` and run `docker compose up -d`. Leave it empty to also allow LAN access. The script prints the one-time admin-console steps (MagicDNS, HTTPS certificates, key expiry).
 
