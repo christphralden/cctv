@@ -1,6 +1,4 @@
-# CCTV
-
-Self hosted live feed of cctv on your LAN.
+### Self hosted live feed of cctv on your LAN.
 
 ```
 browser --> Go app (:APP_PORT, auth, SPA, API) --> go2rtc (127.0.0.1 only) --> cameras
